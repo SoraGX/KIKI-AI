@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ikoAS AI V3 - Auto Stock Footage Hunter</title>
+  <meta name="description" content="Analisis naskah panjang, bagi menjadi adegan, dan cari stock footage legal dari Wikimedia Commons dan Internet Archive.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050a0d'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%2322d3ee' stroke-width='5'/%3E%3Cpath d='M28 25l11 7-11 7z' fill='%2322d3ee'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="#050a0d"/>
+        <circle cx="32" cy="32" r="18" fill="none" stroke="#22d3ee" stroke-width="5"/>
+        <path d="M28 24l12 8-12 8z" fill="#22d3ee"/>
+      </svg>
+      <div>
+        <h1>iko<span>AS</span> AI <small class="ver">V3</small></h1>
+        <p>Auto Stock Footage Hunter &middot; Long Script Intelligence</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel" id="inputPanel">
+      <label for="narration">Naskah atau kata kunci (Indonesia / English). Naskah panjang boleh, sampai 100.000 karakter.</label>
+      <textarea id="narration" rows="10" placeholder="Tempel naskah lengkap di sini. Contoh: Pagi itu, kabut tipis menyelimuti pelabuhan Paotere di Makassar. Para nelayan menurunkan hasil tangkapan...&#10;&#10;Atau kata kunci dipisah koma: laut, hutan, kereta"></textarea>
+      <div class="meta" id="charCount">0 karakter</div>
+
+      <div class="options">
+        <div class="opt">
+          <span class="optlabel">Sumber</span>
+          <label class="check"><input type="checkbox" id="srcCommons" checked> Wikimedia Commons</label>
+          <label class="check"><input type="checkbox" id="srcArchive" checked> Internet Archive</label>
+        </div>
+        <div class="opt">
+          <label class="optlabel" for="perScene">Kandidat per adegan</label>
+          <select id="perScene">
+            <option value="3">3</option>
+            <option value="6" selected>6</option>
+            <option value="9">9</option>
+          </select>
+        </div>
+        <div class="opt">
+          <label class="optlabel" for="minScore">Skor relevansi minimum</label>
+          <input type="number" id="minScore" min="0" max="100" step="5" value="30" style="width:76px">
+        </div>
+        <div class="opt">
+          <label class="optlabel" for="sceneSize">Ukuran adegan</label>
+          <select id="sceneSize">
+            <option value="short">Pendek (12-45 kata)</option>
+            <option value="medium" selected>Sedang (20-80 kata)</option>
+            <option value="long">Panjang (35-140 kata)</option>
+          </select>
+        </div>
+        <div class="opt">
+          <label class="optlabel" for="maxScenes">Maks. adegan</label>
+          <select id="maxScenes">
+            <option value="20">20</option>
+            <option value="40" selected>40</option>
+            <option value="60">60</option>
+          </select>
+        </div>
+        <div class="opt">
+          <label class="check"><input type="checkbox" id="commercialOnly" checked> Hanya lisensi yang membolehkan komersial</label>
+        </div>
+      </div>
+
+      <details class="dict">
+        <summary>Kamus tambahan (kata Indonesia = English)</summary>
+        <p class="meta">Satu baris satu entri, contoh: <code>sempoyongan = staggering</code>. Disimpan di browser ini. Berguna untuk kata yang tidak dikenali sistem.</p>
+        <textarea id="customDict" rows="4" placeholder="gerobak = cart&#10;kapal pinisi = wooden sailing ship"></textarea>
+      </details>
+
+      <div class="actions">
+        <button id="btnSearch" class="primary" type="button" title="Analisis naskah lalu cari footage semua adegan">Auto Search</button>
+        <button id="btnAnalyze" type="button" title="Hanya analisis dan bagi adegan, belum mencari">Analisis Saja</button>
+        <button id="btnSearchAll" type="button" disabled title="Cari footage untuk adegan yang belum berhasil">Cari Semua Adegan</button>
+        <button id="btnStop" type="button" disabled>Hentikan</button>
+        <button id="btnClear" type="button">Bersihkan</button>
+      </div>
+
+      <div class="stages" id="stages" aria-hidden="true">
+        <span class="chip" id="stage1">1 Analisis naskah</span>
+        <span class="chip" id="stage2">2 Pembagian adegan</span>
+        <span class="chip" id="stage3">3 Pencarian footage</span>
+      </div>
+      <div class="progress" id="progress" hidden><div class="bar" id="bar"></div></div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <div id="summary" class="summary" hidden></div>
+    </section>
+
+    <section class="exports" id="exportRow" hidden>
+      <button id="btnExport" type="button" disabled>Ekspor kredit footage terpilih (JSON)</button>
+      <button id="btnExportScenes" type="button" disabled>Ekspor adegan (TXT)</button>
+    </section>
+
+    <section id="results" aria-live="polite"></section>
+  </main>
+
+  <footer>
+    <p>ikoAS AI menautkan dan menampilkan video dari sumber aslinya. Analisis adegan dan kata kunci berbasis aturan, bukan AI, jadi bisa keliru: periksa dan sunting di Scene Editor. Skor relevansi hanya membandingkan kata kunci dengan judul, deskripsi, dan kategori video, bukan isi gambarnya. Lisensi yang tampil berasal dari data sumber; periksa halaman sumber dan cantumkan atribusi bila diwajibkan.</p>
+  </footer>
+
+  <script src="core.js"></script>
+  <script src="intel.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
